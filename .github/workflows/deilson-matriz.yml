@@ -1,0 +1,32 @@
+name: Deilson - Aula 5 - Matrix CI
+
+on:
+push:
+branches:
+  - ci/deilson-apendice
+pull_request:
+workflow_dispatch:
+
+jobs:
+python-tests:
+runs-on: ubuntu-latest
+strategy:
+  fail-fast: false
+  matrix:
+    python:
+      - '3.12'
+      - '3.14'
+steps:
+  - name: Checkout repository
+    uses: actions/checkout@v4
+
+  - name: Set up Python ${{ matrix.python }}
+    uses: actions/setup-python@v5
+    with:
+      python-version: ${{ matrix.python }}
+
+  - name: Show interpreter version
+    run: python --version
+
+  - name: Run integration tests
+    run: python -m unittest discover -v
