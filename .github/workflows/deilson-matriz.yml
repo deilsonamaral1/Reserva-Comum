@@ -1,4 +1,4 @@
-name: Deilson - Aula 6 - Cache and Artifacts
+name: Deilson - Aula 5 - Matrix CI
 
 on:
   push:
@@ -9,29 +9,20 @@ permissions:
   contents: read
 
 jobs:
-  frontend:
-    name: Frontend build
+  backend:
+    name: Python ${{ matrix.python }} tests
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    defaults:
-      run:
-        working-directory: frontend
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.12', '3.14']
     steps:
       - uses: actions/checkout@v4
-      - name: Set up Node and npm cache
-        uses: actions/setup-node@v4
+      - uses: actions/setup-python@v5
         with:
-          node-version: '22'
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-      - name: Install locked dependencies
-        run: npm ci
-      - name: Build frontend
-        run: npm run build
-      - name: Store frontend build
-        uses: actions/upload-artifact@v4
-        with:
-          name: reserva-comum-frontend-aula6
-          path: frontend/dist/
-          if-no-files-found: error
-          retention-days: 7
+          python-version: ${{ matrix.python }}
+      - name: Show interpreter version
+        run: python --version
+      - name: Run integration tests
+        run: python -m unittest discover -v
